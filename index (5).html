@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.png" type="image/png" />
+  <title>Jeep 5.2 V8 — Mazo Standalone</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222630;
+      --border: #2e3442;
+      --text: #e6e8ed;
+      --muted: #9aa3b2;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+      --code-bg: #090b0e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .subtitle { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
+    .btn-danger { border-color: var(--red); color: var(--red); }
+
+    .progress-wrap { max-width: 1100px; margin: 10px auto 0; }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .progress-bar { width: 100%; height: 7px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s ease; }
+
+    .container { max-width: 1100px; margin: 14px auto; padding: 0 14px; }
+
+    .nav-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    .filter-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .task-card.completed { opacity: 0.65; border-left: 4px solid var(--green); }
+    .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .task-left { display: flex; gap: 10px; align-items: flex-start; }
+    .task-checkbox { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+    .phase-badge { font-size: 0.7rem; text-transform: uppercase; color: var(--accent); font-weight: 700; display: block; }
+    .task-title { font-size: 0.98rem; font-weight: 700; color: #fff; }
+    .task-card.completed .task-title { text-decoration: line-through; color: var(--muted); }
+    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .task-actions button { background: transparent; border: none; color: var(--muted); font-size: 1.1rem; padding: 4px 6px; cursor: pointer; }
+
+    .specs-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px 32px; font-size: 0.76rem; }
+    .spec-pill { background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; color: #d1d5db; }
+    .task-notes { margin-left: 32px; font-size: 0.86rem; color: #cbd5e1; }
+
+    .schema-box {
+      margin: 10px 0 0 0;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.74rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.4;
+    }
+
+    .schema-interactive-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .schema-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .circuit-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .circuit-btn.active { border-color: var(--accent); background: rgba(245, 158, 11, 0.18); color: var(--accent); }
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background: #06080b;
+      border-radius: 6px;
+      border: 1px solid #1e2430;
+    }
+    .wire {
+      fill: none;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 0.25s, stroke-width 0.25s;
+      cursor: pointer;
+    }
+    .wire.dimmed { opacity: 0.14; }
+    .wire.highlighted { stroke-width: 5; filter: drop-shadow(0 0 5px currentColor); }
+    .comp-node { cursor: pointer; }
+    .comp-node rect { fill: #181b22; stroke: #3b4254; stroke-width: 1.5; rx: 5; transition: stroke 0.2s; }
+    .comp-node:hover rect, .comp-node.selected rect { stroke: #f59e0b; stroke-width: 2.5; }
+    .comp-node text { fill: #e6e8ed; font-family: monospace; font-size: 11px; font-weight: bold; }
+    .pin-row { cursor: pointer; }
+    .pin-row:hover text { fill: #f59e0b; }
+    .inspector-card {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+    .inspector-card h4 { color: var(--accent); margin-bottom: 4px; font-size: 0.95rem; }
+    .inspector-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 0.76rem; }
+
+    .section-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section-panel h2 { font-size: 1.05rem; color: var(--accent); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    .shopping-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(46, 52, 66, 0.5);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .shopping-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .shopping-item.checked span { text-decoration: line-through; color: var(--muted); }
+
+    .standards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+    .standard-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 8px; padding: 14px; font-size: 0.84rem; }
+    .standard-card strong { display: block; color: #fff; margin-bottom: 4px; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 200; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 520px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .modal h2 { margin-bottom: 12px; font-size: 1.1rem; color: #fff; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 9px; border-radius: 6px; font-size: 0.9rem; font-family: inherit;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+    .fab-add {
+      position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%;
+      background: var(--accent); color: #000; font-size: 1.8rem; font-weight: bold; border: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6); z-index: 90; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Jeep 5.2 V8 · Mazo Standalone</h1>
+      <div class="subtitle">ECU 1993 (60p) · 46RH · FIA 6P · Offline App</div>
+    </div>
+    <button class="btn" onclick="openOptionsModal()">⚙ Opciones</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-text">0 / 20 completadas</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav-bar" id="phase-tabs">
+    <button class="tab-btn active" data-view="all">Todas</button>
+    <button class="tab-btn" data-view="Fase 1">Fase 1</button>
+    <button class="tab-btn" data-view="Fase 2">Fase 2</button>
+    <button class="tab-btn" data-view="Fase 3">Fase 3</button>
+    <button class="tab-btn" data-view="Fase 4">Fase 4</button>
+    <button class="tab-btn" data-view="Fase 5">Fase 5</button>
+    <button class="tab-btn" data-view="schemas">📐 Esquemas</button>
+    <button class="tab-btn" data-view="shopping">🛒 Lista Compra</button>
+  </div>
+
+  <div class="filter-bar" id="task-filters">
+    <button class="tab-btn active" data-filter="all">📋 Todas</button>
+    <button class="tab-btn" data-filter="pending">⏳ Pendientes</button>
+    <button class="tab-btn" data-filter="completed">✅ Hechas</button>
+    <button class="tab-btn" id="toggle-schemas-btn">🔌 Ver/Ocultar Esquemas</button>
+  </div>
+
+  <div id="tasks-view"></div>
+
+  <div id="schemas-view" style="display:none;">
+    <div class="schema-interactive-wrap">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+        <strong style="color:#fff; font-size:0.95rem;">🔌 Esquema Eléctrico Interactivo · Jeep 5.2 V8 (ECU 60p)</strong>
+        <span style="font-size:0.75rem; color:var(--muted);">Desliza y toca cables o pines</span>
+      </div>
+
+      <div class="schema-controls" id="circuit-filters">
+        <button class="circuit-btn active" data-circuit="all">Todos los circuitos</button>
+        <button class="circuit-btn" data-circuit="power" style="color:#ef4444;">🔴 Potencia / Relés / FIA</button>
+        <button class="circuit-btn" data-circuit="ignition" style="color:#f59e0b;">🟠 Encendido e Inyección</button>
+        <button class="circuit-btn" data-circuit="sensors" style="color:#38bdf8;">🔵 Sensores 5V / CKP / CMP</button>
+        <button class="circuit-btn" data-circuit="grounds" style="color:#10b981;">🟢 Masas (Potencia vs Sensores)</button>
+        <button class="circuit-btn" data-circuit="trans" style="color:#c084fc;">🟣 Caja 46RH</button>
+      </div>
+
+      <div class="svg-scroll">
+        <svg id="jeep-wiring-svg" viewBox="0 0 840 490" width="840" height="490">
+          <!-- BATERÍA Y FIA -->
+          <g class="comp-node" data-id="fia">
+            <rect x="20" y="20" width="165" height="60" />
+            <text x="30" y="42" fill="#ef4444">BATERÍA + FIA 6 POLOS</text>
+            <text x="30" y="58" fill="#9aa3b2">Corte +12V Master (150A)</text>
+            <text x="30" y="72" fill="#9aa3b2">Resist. Alternador 3Ω/11W</text>
+          </g>
+
+          <!-- RELÉS Y FUSIBLES -->
+          <g class="comp-node" data-id="relays">
+            <rect x="240" y="20" width="195" height="60" />
+            <text x="250" y="42" fill="#ef4444">RELÉS ASD + BOMBA COMB.</text>
+            <text x="250" y="58" fill="#9aa3b2">Fusibles: 30A ASD · 15A Bomba</text>
+            <text x="250" y="72" fill="#9aa3b2">15A Iny · 15A Bobina · 10A ECU</text>
+          </g>
+
+          <!-- ECU 60 PINES -->
+          <g class="comp-node" data-id="ecu">
+            <rect x="20" y="120" width="240" height="340" />
+            <text x="32" y="144" fill="#f59e0b">ECU MOPAR 60 PINES (1993)</text>
+            <g class="pin-row" data-id="ecu_pwr"><text x="32" y="175">Pin 3: +12V Memoria Directa (Bat)</text></g>
+            <g class="pin-row" data-id="ecu_pwr"><text x="32" y="200">Pin 9: +12V Contacto (Ign Switch)</text></g>
+            <g class="pin-row" data-id="ecu_relays"><text x="32" y="230">Pin 57: Disparo Relé ASD (-)</text></g>
+            <g class="pin-row" data-id="ecu_relays"><text x="32" y="255">Pin 51: Disparo Relé Bomba (-)</text></g>
+            <g class="pin-row" data-id="coil_ctrl"><text x="32" y="285">Pin 19: Negativo Bobina Encendido</text></g>
+            <g class="pin-row" data-id="coil_ctrl"><text x="32" y="310">Pines Iny. 1-8 (Control Masa)</text></g>
+            <g class="pin-row" data-id="sensors_5v"><text x="32" y="340">Pin 6: Salida +5V Sensores</text></g>
+            <g class="pin-row" data-id="ckp_cmp"><text x="32" y="365">Pin 24 (CKP) / Pin 44 (CMP)</text></g>
+            <g class="pin-row" data-id="gnd_pwr"><text x="32" y="395">Pines 11-12: Masas Potencia</text></g>
+            <g class="pin-row" data-id="gnd_sens"><text x="32" y="420">Pin 4: Masa Sensores Aislada</text></g>
+            <g class="pin-row" data-id="trans_wire"><text x="32" y="445">Pines 54 (TCC) y 55 (Overdrive)</text></g>
+          </g>
+
+          <!-- ACTUADORES -->
+          <g class="comp-node" data-id="asd_loads">
+            <rect x="570" y="20" width="250" height="75" />
+            <text x="582" y="42" fill="#f59e0b">ACTUADORES BAJO RELÉ ASD</text>
+            <text x="582" y="60" fill="#9aa3b2">8 Inyectores (+12V común ASD)</text>
+            <text x="582" y="76" fill="#9aa3b2">Bobina Encendido + Bomba Gasolina</text>
+          </g>
+
+          <!-- SENSORES -->
+          <g class="comp-node" data-id="sensors">
+            <rect x="570" y="125" width="250" height="100" />
+            <text x="582" y="148" fill="#38bdf8">SENSORES DEL MOTOR</text>
+            <text x="582" y="168" fill="#9aa3b2">CKP (Cigüeñal Hall) · CMP (Delco)</text>
+            <text x="582" y="186" fill="#9aa3b2">MAP (Colector) · TPS (Mariposa)</text>
+            <text x="582" y="204" fill="#9aa3b2">CLT (Agua) · MAT (Aire) · IAC (4p)</text>
+          </g>
+
+          <!-- MASAS -->
+          <g class="comp-node" data-id="grounds">
+            <rect x="570" y="255" width="250" height="85" />
+            <text x="582" y="278" fill="#10b981">ARQUITECTURA DE MASAS</text>
+            <text x="582" y="298" fill="#10b981">Bloque Motor: Pines 11 y 12 ECU</text>
+            <text x="582" y="316" fill="#38bdf8">Retorno Puro ECU: Pin 4 (Sensores)</text>
+          </g>
+
+          <!-- CAJA 46RH -->
+          <g class="comp-node" data-id="trans46rh">
+            <rect x="570" y="370" width="250" height="85" />
+            <text x="582" y="392" fill="#c084fc">CAJA AUTOMÁTICA 46RH</text>
+            <text x="582" y="412" fill="#9aa3b2">Conector 3p: Pin Central +12V Ign</text>
+            <text x="582" y="430" fill="#9aa3b2">Pin 55 ECU -> OD | Pin 54 -> TCC</text>
+          </g>
+
+          <!-- CABLES -->
+          <path class="wire" data-circuit="power" data-info="power_main" stroke="#ef4444" d="M 185 50 L 240 50" />
+          <path class="wire" data-circuit="power" data-info="power_asd" stroke="#ef4444" d="M 435 45 L 570 45" />
+          <path class="wire" data-circuit="power" data-info="ecu_pwr" stroke="#ef4444" d="M 320 80 L 320 185 L 260 185" />
+          <path class="wire" data-circuit="power" data-info="ecu_relays" stroke="#f87171" stroke-dasharray="6,4" d="M 260 238 L 355 238 L 355 80" />
+
+          <path class="wire" data-circuit="ignition" data-info="coil_ctrl" stroke="#f59e0b" d="M 260 292 L 430 292 L 430 72 L 570 72" />
+
+          <path class="wire" data-circuit="sensors" data-info="sensors_5v" stroke="#38bdf8" d="M 260 336 L 465 336 L 465 162 L 570 162" />
+          <path class="wire" data-circuit="sensors" data-info="ckp_cmp" stroke="#0ea5e9" d="M 260 361 L 485 361 L 485 188 L 570 188" />
+
+          <path class="wire" data-circuit="grounds" data-info="gnd_pwr" stroke="#10b981" d="M 260 391 L 515 391 L 515 294 L 570 294" />
+          <path class="wire" data-circuit="grounds" data-info="gnd_sens" stroke="#34d399" stroke-dasharray="5,3" d="M 260 416 L 535 416 L 535 314 L 570 314" />
+
+          <path class="wire" data-circuit="trans" data-info="trans_wire" stroke="#c084fc" d="M 260 441 L 570 441" />
+        </svg>
+      </div>
+
+      <div class="inspector-card" id="wire-inspector">
+        <h4>👆 Toca cualquier cable, pin o bloque del esquema</h4>
+        <p style="color:#cbd5e1;">Pulsa sobre una línea de color o un bloque para inspeccionar los pines exactos de la ECU de 60 vías, sección de cable FLRY/TXL, fusible y notas técnicas.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="shopping-view" style="display:none;"></div>
+
+  <div class="standards-grid">
+    <div class="standard-card">
+      <strong>1. Cable Automotriz Reticulado (FLRY / TXL)</strong>
+      Usa exclusivamente cable automotriz de pared fina resistente a hidrocarburos y hasta 125 °C.
+    </div>
+    <div class="standard-card">
+      <strong>2. Crimpado y Termorretráctil con Adhesivo</strong>
+      Engasta con carraca y sella todas las uniones con funda termorretráctil con cola interior (3:1).
+    </div>
+    <div class="standard-card">
+      <strong>3. Protección Térmica y Mecánica</strong>
+      Cinta de tela automotriz (Tesa 51036) y funda trenzada ignífuga cerca de colectores. Bridas cada 15-20 cm.
+    </div>
+    <div class="standard-card">
+      <strong>4. Separación Estricta de Masas</strong>
+      <b>Masas de Potencia</b> (Pines 11-12 ECU) al bloque motor. <b>Masa de Sensores</b> (Pin 4 ECU) aislada, nunca a chasis.
+    </div>
+  </div>
+</div>
+
+<button class="fab-add" onclick="openTaskModal()">+</button>
+
+<div class="modal-backdrop" id="task-modal">
+  <div class="modal">
+    <h2 id="modal-title">Nueva Tarea / Conexión</h2>
+    <input type="hidden" id="edit-id" />
+    <div class="form-group">
+      <label>Fase del Proyecto</label>
+      <select id="task-phase">
+        <option value="Fase 1">Fase 1: Desmontaje y Saneado</option>
+        <option value="Fase 2">Fase 2: Seguridad FIA y Caja Relés</option>
+        <option value="Fase 3">Fase 3: ECU 1993 (60 Pines) y Sensores</option>
+        <option value="Fase 4">Fase 4: Caja 46RH y Relojes Independientes</option>
+        <option value="Fase 5">Fase 5: Pre-instalación Electroventilador y Bomba Agua</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Título</label>
+      <input type="text" id="task-title-input" placeholder="Ej: Conectar sensor presión aceite" />
+    </div>
+    <div class="form-group">
+      <label>Pines / Bornes</label>
+      <input type="text" id="task-pins" placeholder="Ej: Pin 24 ECU" />
+    </div>
+    <div class="form-group">
+      <label>Sección de Cable</label>
+      <input type="text" id="task-gauge" placeholder="Ej: 0.75 mm² FLRY" />
+    </div>
+    <div class="form-group">
+      <label>Fusible</label>
+      <input type="text" id="task-fuse" placeholder="Ej: 10A" />
+    </div>
+    <div class="form-group">
+      <label>Notas</label>
+      <textarea id="task-notes-input" rows="2"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Esquema ASCII (Opcional)</label>
+      <textarea id="task-schema-input" rows="2"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeTaskModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTask()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="options-modal">
+  <div class="modal">
+    <h2>Gestión del Proyecto</h2>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-danger" onclick="deleteCompleted()">🗑 Eliminar Tareas Completadas</button>
+      <button class="btn" onclick="exportJSON()">💾 Exportar Copia JSON</button>
+      <button class="btn" onclick="resetDefaults()">↺ Restaurar Lista Original</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeOptionsModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_TASKS = [
+  { id: 1, phase: "Fase 1", title: "Desconectar batería y extraer mazo de motor", pins: "Conector ECU 60 vías", gauge: "N/A", fuse: "N/A", completed: false, notes: "Etiqueta cada conector antes de soltarlo (Inyectores 1-8, TPS, MAP, IAC, CKP, CMP, Bobina, Lambda, Alternador, CLT, MAT) y retira cinta vieja.", schema: "[ECU 60p] ===> Desmontar funda vieja y limpiar conectores" },
+  { id: 2, phase: "Fase 1", title: "Eliminar cableado innecesario (ABS, A/C, Airbag, Cruise)", pins: "Mazo carrocería", gauge: "N/A", fuse: "N/A", completed: false, notes: "Sanea el mazo dejando únicamente gestión de motor, alternador, arranque y control OD/TCC de la 46RH.", schema: "Mazo Original -> Retirar ABS / A/C / Cruise -> Mazo Standalone limpio" },
+  { id: 3, phase: "Fase 1", title: "Inspeccionar y sanear conector de 60 pines ECU", pins: "Pines 1 al 60", gauge: "Varios", fuse: "N/A", completed: false, notes: "Revisa terminales sulfatados o flojos. Aplica limpiacontactos dieléctrico y comprueba retención.", schema: "Conector 60 vías -> Verificar clips de bloqueo y juntas estancas" },
+  { id: 4, phase: "Fase 1", title: "Instalar trenza de masa chasis-motor-batería", pins: "Bloque <-> Chasis <-> Bat (-)", gauge: "25 - 35 mm²", fuse: "N/A", completed: false, notes: "Lija pintura hasta chapa viva en el chasis y usa tornillo limpio en el bloque motor.", schema: "[Batería (-)] ===(35mm²)=== [Bloque Motor] ===(25mm²)=== [Chasis]" },
+  { id: 5, phase: "Fase 2", title: "Montar desconectador FIA 6 Polos y resistencia alternador", pins: "Bornes 1-2, Z, W", gauge: "25 mm² / 2.5 mm²", fuse: "150A Master", completed: false, notes: "Corta positivo principal. Conecta resistencia de 3Ω 11W a masa en el contacto normalmente cerrado para proteger el alternador al cortar.", schema: "[Bat +] -> [FIA 1-2] -> Arranque/Caja\n[Alternador B+] -> [FIA Z] -> [Resistencia 3Ω] -> Masa" },
+  { id: 6, phase: "Fase 2", title: "Cablear Relé ASD (Auto Shutdown)", pins: "30:+12V | 85:Pin 57 ECU | 86:+12V Ign | 87:Salida", gauge: "2.5 mm² / 0.75 mm²", fuse: "30A Maxi", completed: false, notes: "Alimenta inyectores, bobina y calentador lambda. La ECU activa el relé poniendo el Pin 57 a masa.", schema: "Bat (+30A) -> [30 Relé ASD 87] -> Fusibles Iny./Bobina\n+12V Ign -> [86 Relé ASD 85] -> Pin 57 ECU" },
+  { id: 7, phase: "Fase 2", title: "Cablear Relé de Bomba de Combustible", pins: "30:+12V | 85:Pin 51 ECU | 86:+12V Ign | 87:Bomba", gauge: "2.5 mm² / 0.75 mm²", fuse: "15A", completed: false, notes: "Incluye interruptor inercial de corte por vuelco en serie con la bomba si es uso off-road extremo.", schema: "Bat (+15A) -> [30 Relé Bomba 87] -> [Corte Vuelco] -> Bomba (+)" },
+  { id: 8, phase: "Fase 2", title: "Instalar interruptor de contacto (Ignición) y botón Start", pins: "+12V Bat -> Ign -> Relé Arranque", gauge: "2.5 mm² / 4.0 mm²", fuse: "20A / 30A", completed: false, notes: "Asegura el interruptor de posición P/N de la caja 46RH en serie con el relé de arranque para evitar arrancar con marcha engranada.", schema: "+12V -> [Llave Ign] -> Pin 9 ECU + Bobinas Relés\n[Botón Start] -> [Switch P/N 46RH] -> Solenoide Arranque" },
+  { id: 9, phase: "Fase 3", title: "Alimentación y Masas principales de ECU 60 Pines", pins: "Pin 3 (+Bat), Pin 9 (+Ign), Pines 11-12 (Masa)", gauge: "1.0 mm² / 2.0 mm²", fuse: "10A", completed: false, notes: "Pines 11 y 12 directos al bloque motor con terminal de ojal soldado/crimpado.", schema: "Pin 3 -> +12V Bat (10A)\nPin 9 -> +12V Ign (10A)\nPines 11 & 12 -> Bloque Motor" },
+  { id: 10, phase: "Fase 3", title: "Bus +5V y Masa Aislada de Sensores", pins: "Pin 6 (+5V) y Pin 4 (Masa Sensores)", gauge: "0.75 mm² FLRY", fuse: "N/A", completed: false, notes: "Pin 4 es exclusivo para retorno de sensores (TPS, MAP, CLT, MAT, CKP, CMP). Jamás unir a carrocería.", schema: "ECU Pin 6 (+5V) ---> MAP / TPS / CKP / CMP\nECU Pin 4 (Masa) --> Retorno común sensores" },
+  { id: 11, phase: "Fase 3", title: "Cablear Sensor CKP (Cigüeñal) y CMP (Distribuidor)", pins: "CKP: Pin 24 | CMP: Pin 44", gauge: "0.50 mm² trenzado", fuse: "N/A", completed: false, notes: "Trenza los cables de señal para evitar interferencias del encendido. Sin señal CKP no hay chispa ni pulso de inyección.", schema: "CKP: [+5V Pin6 | Masa Pin4 | Señal Pin 24]\nCMP: [+5V Pin6 | Masa Pin4 | Señal Pin 44]" },
+  { id: 12, phase: "Fase 3", title: "Cablear TPS, MAP, CLT (Agua) y MAT (Aire)", pins: "TPS:22 | MAP:27 | CLT:21 | MAT:15", gauge: "0.50 - 0.75 mm²", fuse: "N/A", completed: false, notes: "CLT y MAT son termistores de 2 hilos (Señal + Masa Pin 4). TPS y MAP llevan 3 hilos (+5V, Masa Pin 4, Señal).", schema: "CLT (2 hilos): Pin 21 + Pin 4\nMAT (2 hilos): Pin 15 + Pin 4\nTPS (3 hilos): Pin 6 + Pin 4 + Pin 22" },
+  { id: 13, phase: "Fase 3", title: "Cablear Válvula Ralentí IAC (Motor paso a paso)", pins: "Pines 39, 40, 58, 59 ECU", gauge: "0.75 mm² FLRY", fuse: "N/A", completed: false, notes: "4 cables directos desde la ECU al conector del cuerpo de mariposa.", schema: "ECU ====> [Conector 4p IAC]" },
+  { id: 14, phase: "Fase 3", title: "Cablear Bobina de Encendido y 8 Inyectores", pins: "Bobina: Pin 19 (-) | Iny: 12,13,14,16,33,35,36,38", gauge: "1.5 mm² / 1.0 mm²", fuse: "15A + 15A", completed: false, notes: "Todos reciben +12V común desde el Relé ASD. La ECU conmuta cada negativo.", schema: "Relé ASD (87) -> Fusible 15A -> +12V Bobina & Inyectores 1-8\nNegativos -> Pines individuales ECU" },
+  { id: 15, phase: "Fase 3", title: "Cablear Sonda Lambda (4 cables)", pins: "Señal: Pin 41 | Masa: Pin 4 | Calef: ASD", gauge: "0.75 - 1.0 mm²", fuse: "10A", completed: false, notes: "Mantén el cableado alejado de los colectores de escape con funda ignífuga.", schema: "Calefactor: +12V ASD + Masa Chasis\nSensor: Señal Pin 41 + Masa Pin 4" },
+  { id: 16, phase: "Fase 4", title: "Cablear Solenoides Overdrive y TCC de Caja 46RH", pins: "Conector 3p: Central +12V | Pin 55 OD | Pin 54 TCC", gauge: "1.0 mm² FLRY", fuse: "10A Ign", completed: false, notes: "El pin central del conector de 3 vías recibe +12V bajo llave. La ECU cierra masa en Pin 54 y Pin 55.", schema: "46RH Pin Central -> +12V Ign (10A)\n46RH Pin OD -> ECU Pin 55\n46RH Pin TCC -> ECU Pin 54" },
+  { id: 17, phase: "Fase 4", title: "Instalar relojes independientes (Presión Aceite, Temp. Agua, Voltímetro)", pins: "Sensores dedicados en bloque/culata", gauge: "0.75 mm²", fuse: "5A Ign", completed: false, notes: "Usa bulbos independientes para los relojes del salpicadero; no empalmes sobre los sensores de la ECU.", schema: "Bulbo Aceite -> Reloj Presión\nBulbo Agua -> Reloj Temp.\n+12V Ign (5A) -> Iluminación y alimentación relojes" },
+  { id: 18, phase: "Fase 5", title: "Pre-instalación Relé Electroventilador (40A)", pins: "Termocontacto / Interruptor manual + Relé", gauge: "4.0 mm²", fuse: "30A - 40A", completed: false, notes: "Deja cableado de potencia pasado hasta el frontal con interruptor manual de anulación (ON-OFF-AUTO) en consola.", schema: "Bat (+40A) -> [30 Relé 87] -> Electroventilador\nSwitch Cabina / Termocontacto -> [85 Relé 86]" },
+  { id: 19, phase: "Fase 5", title: "Pre-instalación Bomba de Agua Eléctrica / Auxiliar", pins: "Relé 30A bajo contacto", gauge: "2.5 mm²", fuse: "20A", completed: false, notes: "Conector estanco Deutsch DT de 2 vías cerca del radiador.", schema: "Bat (+20A) -> [30 Relé 87] -> Conector DT 2p Bomba" },
+  { id: 20, phase: "Fase 5", title: "Verificación final con multímetro antes de conectar ECU", pins: "Comprobación continuidad y polaridad", gauge: "N/A", fuse: "Todos", completed: false, notes: "Con la ECU desconectada, da contacto y verifica +12V en Pines 3 y 9, y masa firme en Pines 11 y 12.", schema: "1. Medir Pin 3 y 9 (+12V)\n2. Medir Pin 11 y 12 (0Ω a bloque)\n3. Conectar ECU y arrancar" }
+];
+
+const SHOPPING_LIST = [
+  "Cable automotriz FLRY/TXL 0.50 mm² y 0.75 mm² (varios colores: rojo, negro, amarillo, azul, verde)",
+  "Cable automotriz FLRY/TXL 1.0 mm² y 1.5 mm² (inyectores, bobina, electroválvulas)",
+  "Cable potencia 2.5 mm², 4.0 mm² y 25-35 mm² (relés, bomba, alternador y masas)",
+  "Caja portafusibles estanca (8-12 vías) + 4 bases de relé automotriz 40A",
+  "Desconectador de batería FIA 6 Polos + Resistencia cerámica de 3Ω / 11W",
+  "Cinta de tela automotriz Tesa 51036 (alta temperatura) + Funda trenzada ignífuga",
+  "Funda termorretráctil con adhesivo interior (relación 3:1) + Terminales de ojal y Faston",
+  "Conectores estancos tipo Deutsch DT (2, 3 y 4 vías) + Crimpadora de carraca"
+];
+
+let tasks = JSON.parse(localStorage.getItem('jeep_v8_tasks')) || DEFAULT_TASKS;
+let shoppingChecked = JSON.parse(localStorage.getItem('jeep_v8_shopping')) || {};
+let currentView = 'all';
+let currentFilter = 'all';
+let showSchemasInline = true;
+
+function saveState() {
+  localStorage.setItem('jeep_v8_tasks', JSON.stringify(tasks));
+  localStorage.setItem('jeep_v8_shopping', JSON.stringify(shoppingChecked));
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.completed).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progress-text').textContent = `${done} / ${total} completadas`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+}
+
+function render() {
+  const tasksView = document.getElementById('tasks-view');
+  const schemasView = document.getElementById('schemas-view');
+  const shoppingView = document.getElementById('shopping-view');
+  const filterBar = document.getElementById('task-filters');
+
+  tasksView.style.display = 'none';
+  schemasView.style.display = 'none';
+  shoppingView.style.display = 'none';
+  filterBar.style.display = 'none';
+
+  if (currentView === 'schemas') {
+    schemasView.style.display = 'block';
+    return;
+  }
+
+  if (currentView === 'shopping') {
+    shoppingView.style.display = 'block';
+    shoppingView.innerHTML = `
+      <div class="section-panel">
+        <h2>🛒 Lista de Materiales para el Mazo Standalone</h2>
+        ${SHOPPING_LIST.map((item, idx) => `
+          <label class="shopping-item ${shoppingChecked[idx] ? 'checked' : ''}">
+            <input type="checkbox" ${shoppingChecked[idx] ? 'checked' : ''} onchange="toggleShop(${idx})" />
+            <span>${item}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  tasksView.style.display = 'block';
+  filterBar.style.display = 'flex';
+
+  const filtered = tasks.filter(t => {
+    if (currentView !== 'all' && t.phase !== currentView) return false;
+    if (currentFilter === 'pending' && t.completed) return false;
+    if (currentFilter === 'completed' && !t.completed) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    tasksView.innerHTML = `<div class="section-panel" style="text-align:center; color:var(--muted);">No hay tareas en esta vista.</div>`;
+    return;
+  }
+
+  tasksView.innerHTML = filtered.map(t => `
+    <div class="task-card ${t.completed ? 'completed' : ''}">
+      <div class="task-header">
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" />
+          <div>
+            <span class="phase-badge">${t.phase}</span>
+            <div class="task-title">${t.title}</div>
+          </div>
+        </div>
+        <div class="task-actions">
+          <button onclick="editTask(${t.id})" title="Editar">✎</button>
+          <button onclick="deleteTask(${t.id})" title="Eliminar">✕</button>
+        </div>
+      </div>
+      <div class="specs-row">
+        <span class="spec-pill">📌 ${t.pins || 'N/A'}</span>
+        <span class="spec-pill">⚡ ${t.gauge || 'N/A'}</span>
+        <span class="spec-pill">🛡 ${t.fuse || 'N/A'}</span>
+      </div>
+      <div class="task-notes">${t.notes || ''}</div>
+      ${(showSchemasInline && t.schema) ? `<div class="schema-box">${t.schema}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function toggleTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.completed = !t.completed; saveState(); render(); }
+}
+
+function toggleShop(idx) {
+  shoppingChecked[idx] = !shoppingChecked[idx];
+  saveState();
+  render();
+}
+
+function openTaskModal() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('modal-title').textContent = 'Nueva Tarea / Conexión';
+  document.getElementById('task-title-input').value = '';
+  document.getElementById('task-pins').value = '';
+  document.getElementById('task-gauge').value = '';
+  document.getElementById('task-fuse').value = '';
+  document.getElementById('task-notes-input').value = '';
+  document.getElementById('task-schema-input').value = '';
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function editTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('edit-id').value = t.id;
+  document.getElementById('modal-title').textContent = 'Editar Tarea';
+  document.getElementById('task-phase').value = t.phase;
+  document.getElementById('task-title-input').value = t.title;
+  document.getElementById('task-pins').value = t.pins;
+  document.getElementById('task-gauge').value = t.gauge;
+  document.getElementById('task-fuse').value = t.fuse;
+  document.getElementById('task-notes-input').value = t.notes;
+  document.getElementById('task-schema-input').value = t.schema || '';
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function closeTaskModal() { document.getElementById('task-modal').classList.remove('open'); }
+
+function saveTask() {
+  const title = document.getElementById('task-title-input').value.trim();
+  if (!title) return alert('Escribe un título para la tarea.');
+  const editId = document.getElementById('edit-id').value;
+  const data = {
+    phase: document.getElementById('task-phase').value,
+    title,
+    pins: document.getElementById('task-pins').value.trim() || 'N/A',
+    gauge: document.getElementById('task-gauge').value.trim() || 'N/A',
+    fuse: document.getElementById('task-fuse').value.trim() || 'N/A',
+    notes: document.getElementById('task-notes-input').value.trim(),
+    schema: document.getElementById('task-schema-input').value.trim()
+  };
+
+  if (editId) {
+    const idx = tasks.findIndex(x => x.id == editId);
+    if (idx > -1) tasks[idx] = { ...tasks[idx], ...data };
+  } else {
+    tasks.push({ id: Date.now(), completed: false, ...data });
+  }
+  saveState();
+  closeTaskModal();
+  render();
+}
+
+function deleteTask(id) {
+  if (!confirm('¿Eliminar esta tarea?')) return;
+  tasks = tasks.filter(x => x.id !== id);
+  saveState();
+  render();
+}
+
+function openOptionsModal() { document.getElementById('options-modal').classList.add('open'); }
+function closeOptionsModal() { document.getElementById('options-modal').classList.remove('open'); }
+
+function deleteCompleted() {
+  tasks = tasks.filter(x => !x.completed);
+  saveState();
+  closeOptionsModal();
+  render();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'jeep-v8-mazo-backup.json';
+  a.click();
+}
+
+function resetDefaults() {
+  if (!confirm('¿Restaurar la lista original? Se perderán las ediciones personalizadas.')) return;
+  tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  saveState();
+  closeOptionsModal();
+  render();
+}
+
+document.querySelectorAll('#phase-tabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#phase-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    render();
+  });
+});
+
+document.querySelectorAll('#task-filters .tab-btn[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#task-filters .tab-btn[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('toggle-schemas-btn').addEventListener('click', () => {
+  showSchemasInline = !showSchemasInline;
+  render();
+});
+
+const DETAILS = {
+  fia: { title: "Desconectador FIA 6 Polos + Batería", desc: "Corta el positivo principal (+12V) y deriva la excitación del alternador a masa mediante resistencia de 3Ω / 11W para proteger los diodos al cortar corriente en marcha.", meta: ["Cable Potencia: 25-35 mm²", "Fusible Master: 150A Mega"] },
+  relays: { title: "Caja de Relés (ASD + Bomba Combustible)", desc: "El relé ASD alimenta inyectores, bobina y calentador de sonda lambda. Se activa por masa desde el Pin 57 de la ECU durante 2s al dar contacto y continuo al detectar señal CKP.", meta: ["Relés: 40A automotriz", "Fusibles: 30A ASD · 15A Bomba"] },
+  ecu: { title: "Centralita Mopar 60 Pines (Jeep ZJ 5.2 V8 1993)", desc: "Conector único de 60 vías. Requiere +12V directos de batería en Pin 3 (memoria) y +12V bajo llave en Pin 9.", meta: ["Pines críticos: 3, 4, 6, 9, 11, 12, 19, 24, 44, 57"] },
+  asd_loads: { title: "Inyectores (1-8), Bobina y Bomba", desc: "Todos comparten positivo +12V bajo relé ASD. La ECU controla cada inyector y el negativo de bobina (Pin 19) por pulsos a masa.", meta: ["Cable Inyectores: 1.0 mm² FLRY", "Cable Bobina: 1.5 - 2.0 mm²"] },
+  sensors: { title: "Sensores de Motor (MAP, TPS, CKP, CMP, CLT, MAT)", desc: "Alimentados a 5.0V estabilizados desde el Pin 6 de la ECU. CKP (Pin 24) y CMP (Pin 44) son de efecto Hall (3 cables: +5V, Masa sensor y Señal).", meta: ["Cable Sensores: 0.50 - 0.75 mm² FLRY"] },
+  grounds: { title: "Separación Estricta de Masas", desc: "NUNCA juntes la masa de sensores con el chasis. Pines 11 y 12 van directos al bloque motor; Pin 4 es el retorno limpio exclusivo para sensores.", meta: ["Potencia (11-12): 2.0 mm² al bloque", "Sensores (Pin 4): 0.75 mm² aislada"] },
+  trans46rh: { title: "Transmisión Automática 46RH (Control Hidráulico + OD/TCC)", desc: "La 46RH solo requiere control eléctrico para el Overdrive (Pin 55) y el bloqueo de convertidor TCC (Pin 54). El pin central recibe +12V bajo llave y la ECU cierra masa.", meta: ["Conector 3 pines caja", "Cable: 1.0 mm² FLRY"] },
+  power_main: { title: "Línea Principal +12V hacia Caja de Relés", desc: "Alimentación directa protegida tras el desconectador FIA hacia los bornes 30 de los relés ASD y Bomba.", meta: ["Sección: 4.0 - 6.0 mm²", "Fusible: 40A Maxi"] },
+  power_asd: { title: "Salida Potencia Relé ASD (Borne 87)", desc: "Distribuye +12V protegidos por fusibles independientes a bancada de inyectores (15A), bobina de encendido (15A) y bomba de gasolina (15A).", meta: ["Sección: 1.5 - 2.5 mm²"] },
+  ecu_pwr: { title: "Alimentación ECU: Pin 3 (Bat) y Pin 9 (Ign)", desc: "Pin 3 mantiene memoria adaptativa (+12V permanentes tras FIA). Pin 9 despierta la ECU al girar llave.", meta: ["Sección: 1.0 mm²", "Fusible: 10A"] },
+  ecu_relays: { title: "Disparo de Relés: Pin 57 (ASD) y Pin 51 (Bomba)", desc: "Salidas de baja corriente (control por masa) hacia los bornes 85 de ambos relés.", meta: ["Sección: 0.75 mm²"] },
+  coil_ctrl: { title: "Control Negativo de Bobina (Pin 19) e Inyectores", desc: "Señal de conmutación rápida desde la ECU. Mantener alejada de los cables de sensores CKP/CMP para evitar interferencias.", meta: ["Sección Bobina: 1.5 mm²", "Inyectores: 1.0 mm²"] },
+  sensors_5v: { title: "Bus +5V Sensores (Pin 6 ECU)", desc: "Salida regulada de 5V hacia TPS, MAP, CKP y CMP. Un cortocircuito aquí apaga la ECU.", meta: ["Sección: 0.50 - 0.75 mm²"] },
+  ckp_cmp: { title: "Señales de Sincronización: CKP (Pin 24) y CMP (Pin 44)", desc: "Sin señal del sensor de cigüeñal (CKP), la ECU corta chispa e inyección por seguridad.", meta: ["Sección: 0.50 mm² (recomendado trenzado)"] },
+  gnd_pwr: { title: "Masas de Potencia ECU (Pines 11 y 12)", desc: "Retorno de corriente de los drivers de encendido e inyectores. Conectar con terminal de ojal limpio directo a culata o bloque.", meta: ["Sección: 2.0 mm²"] },
+  gnd_sens: { title: "Masa Aislada de Sensores (Pin 4)", desc: "Retorno exclusivo para TPS, MAP, CLT, MAT, CKP y CMP. No conectar a carrocería.", meta: ["Sección: 0.75 mm²"] },
+  trans_wire: { title: "Control Solenoides 46RH (Pines 54 y 55)", desc: "Conmutación a masa para Overdrive (4ª marcha) y embrague del convertidor (TCC).", meta: ["Sección: 1.0 mm²"] }
+};
+
+const inspector = document.getElementById('wire-inspector');
+function showInfo(key) {
+  const d = DETAILS[key];
+  if (!d) return;
+  inspector.innerHTML = `<h4>${d.title}</h4><p style="color:#cbd5e1;">${d.desc}</p><div class="inspector-meta">${d.meta.map(m => `<span class="spec-pill">${m}</span>`).join('')}</div>`;
+}
+
+document.querySelectorAll('.wire').forEach(w => {
+  w.addEventListener('click', () => {
+    document.querySelectorAll('.wire').forEach(x => x.classList.remove('highlighted'));
+    w.classList.add('highlighted');
+    showInfo(w.dataset.info);
+  });
+});
+
+document.querySelectorAll('.comp-node, .pin-row').forEach(n => {
+  n.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.querySelectorAll('.comp-node').forEach(x => x.classList.remove('selected'));
+    if (n.classList.contains('comp-node')) n.classList.add('selected');
+    showInfo(n.dataset.id);
+  });
+});
+
+document.querySelectorAll('#circuit-filters .circuit-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#circuit-filters .circuit-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const c = btn.dataset.circuit;
+    document.querySelectorAll('.wire').forEach(w => {
+      w.classList.remove('highlighted', 'dimmed');
+      if (c !== 'all' && w.dataset.circuit !== c) w.classList.add('dimmed');
+    });
+  });
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+updateProgress();
+render();
+</script>
+
+</body>
+</html>
